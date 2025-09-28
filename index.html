@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Test IQ</title>
+    <style>
+        /* General Styles */
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --green-color: #16a34a;
+            --green-hover: #15803d;
+            --red-color: #dc2626;
+            --gray-100: #f3f4f6;
+            --gray-300: #d1d5db;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--gray-100);
+            color: var(--gray-800);
+            margin: 0;
+            padding: 2.5rem 1rem;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Container */
+        .container {
+            width: 100%;
+            max-width: 56rem; /* 896px */
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Card styles */
+        .card {
+            background-color: var(--white);
+            padding: 2rem;
+            border-radius: 0.75rem; /* 12px */
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        /* Input and Select Styles */
+        input[type="text"], input[type="number"], input[type="tel"], select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-300);
+            border-radius: 0.5rem; /* 8px */
+            font-size: 1rem;
+            box-sizing: border-box;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+        input:disabled, select:disabled {
+            background-color: #f3f4f6;
+            cursor: not-allowed;
+        }
+        
+        select {
+             background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+             background-repeat: no-repeat;
+             background-position: right 1rem center;
+             background-size: 1.5em 1.5em;
+        }
+
+        /* Button Styles */
+        .btn {
+            display: inline-block;
+            font-weight: bold;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            text-align: center;
+            transition: background-color 0.3s;
+            border: none;
+            font-size: 1.125rem; /* 18px */
+        }
+        .btn-blue {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+        .btn-blue:hover { background-color: var(--primary-hover); }
+
+        .btn-green {
+            background-color: var(--green-color);
+            color: var(--white);
+        }
+        .btn-green:hover { background-color: var(--green-hover); }
+        .btn:disabled { background-color: #9ca3af; cursor: not-allowed; }
+
+        /* Quiz Specific Styles */
+        .option-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            height: 100%;
+            box-sizing: border-box;
+            min-height: 56px;
+        }
+        .option-label:hover { background-color: #f7fafc; border-color: #4299e1; }
+        input[type="radio"]:checked + .option-label {
+            background-color: #ebf8ff; border-color: #4299e1; font-weight: 600;
+        }
+        .options-grid {
+            display: grid;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+        .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+        @media (min-width: 768px) {
+            .md-grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+            .md-grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <form id="quiz-form" action="https://formspree.io/f/xovnvbkr" method="POST">
+            <div id="info-screen" class="card">
+                <h1 style="font-size: 2.25rem; font-weight: bold; color: var(--gray-900);">Bài Test IQ</h1>
+                <p style="color: var(--gray-600); margin-top: 1rem; font-size: 1.125rem;">Vui lòng nhập thông tin để bắt đầu bài test.</p>
+                <div style="margin-top: 1.5rem; max-width: 24rem; margin-left: auto; margin-right: auto;">
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div>
+                            <input type="text" id="userName" placeholder="Họ và Tên..." required>
+                            <p id="name-error" class="hidden" style="color: var(--red-color); font-size: 0.875rem; margin-top: 0.25rem; text-align: left;">Vui lòng nhập họ tên.</p>
+                        </div>
+                        <div>
+                            <select id="userGender" required>
+                                <option value="" disabled selected>-- Chọn giới tính --</option>
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                            <p id="gender-error" class="hidden" style="color: var(--red-color); font-size: 0.875rem; margin-top: 0.25rem; text-align: left;">Vui lòng chọn giới tính.</p>
+                        </div>
+                        <div>
+                            <input type="number" id="userYOB" placeholder="Năm Sinh (VD: 1995)..." required>
+                            <p id="yob-error" class="hidden" style="color: var(--red-color); font-size: 0.875rem; margin-top: 0.25rem; text-align: left;">Vui lòng nhập năm sinh hợp lệ.</p>
+                        </div>
+                        <div>
+                            <input type="tel" id="userPhone" placeholder="Số Điện Thoại..." required>
+                            <p id="phone-error" class="hidden" style="color: var(--red-color); font-size: 0.875rem; margin-top: 0.25rem; text-align: left;">Vui lòng nhập số điện thoại.</p>
+                        </div>
+                         <div>
+                            <input type="text" id="userOccupation" placeholder="Nghề Nghiệp..." required>
+                            <p id="occupation-error" class="hidden" style="color: var(--red-color); font-size: 0.875rem; margin-top: 0.25rem; text-align: left;">Vui lòng nhập nghề nghiệp.</p>
+                        </div>
+                         <div>
+                            <input type="text" id="userReligion" placeholder="Tôn giáo..." required>
+                             <p id="religion-error" class="hidden" style="color: var(--red-color); font-size: 0.875rem; margin-top: 0.25rem; text-align: left;">Vui lòng nhập tôn giáo.</p>
+                        </div>
+                    </div>
+                </div>
+                <button id="start-btn" type="button" class="btn btn-blue" style="margin-top: 2rem;">
+                    Bắt đầu làm bài
+                </button>
+            </div>
+
+            <div id="quiz-container" class="hidden" style="margin-top: 2rem;">
+                 <header style="position: sticky; top: 0; background-color: rgba(255,255,255,0.8); backdrop-filter: blur(4px); box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 1rem; margin-bottom: 2rem; border-radius: 0.5rem; z-index: 10; display: flex; justify-content: space-between; align-items: center;">
+                    <h1 id="welcome-user" style="font-size: 1.25rem; font-weight: bold; color: var(--gray-900);">Bài Test IQ</h1>
+                    <div id="timer" style="font-size: 1.25rem; font-weight: bold; color: #b91c1c; background-color: #fee2e2; padding: 0.5rem 1rem; border-radius: 0.5rem;">32:00</div>
+                </header>
+                <main id="questions-container" style="display: flex; flex-direction: column; gap: 1.5rem;"></main>
+                
+                <input type="hidden" name="Họ và Tên" id="form-userName">
+                <input type="hidden" name="Giới tính" id="form-gender">
+                <input type="hidden" name="Tuổi (tính toán)" id="form-calculatedAge">
+                <input type="hidden" name="Số Điện Thoại" id="form-phone">
+                <input type="hidden" name="Nghề nghiệp" id="form-occupation">
+                <input type="hidden" name="Tôn giáo" id="form-religion">
+                <input type="hidden" name="Điểm số (thô)" id="form-score">
+                <input type="hidden" name="Điểm IQ (Ước tính)" id="form-iqScore">
+                <input type="hidden" name="Thời gian làm bài" id="form-timeTaken">
+                <input type="hidden" name="_subject" value="Kết quả Test IQ Mới!">
+
+                <div style="text-align: center; margin-top: 3rem;">
+                    <button type="submit" id="submit-btn" class="btn btn-green">
+                        Nộp bài
+                    </button>
+                    <p id="submit-status" style="margin-top: 1rem; font-size: 0.875rem; color: var(--red-color);"></p>
+                </div>
+            </div>
+        </form>
+
+        <div id="thank-you-screen" class="card hidden">
+            <h1 style="font-size: 2.25rem; font-weight: bold; color: var(--gray-900);">Nộp bài thành công!</h1>
+            <p style="color: var(--gray-600); margin-top: 1rem; font-size: 1.125rem;">Cảm ơn bạn đã hoàn thành bài test.</p>
+            <p style="color: #6b7280; margin-top: 0.5rem;">Kết quả của bạn đã được gửi đến nhà tuyển dụng.</p>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const questions = [
+            { id: 1, question: "Điền hình còn thiếu vào ô cuối cùng.", imageUrl: ["https://i.postimg.cc/GtcPmrh2/1.jpg", "https://i.postimg.cc/3JfjYsM8/1-1.jpg"], options: { A: "A", B: "B", C: "C", D: "D", E: "E", F: "F" }, correctAnswer: "B" },
+            { id: 2, question: "Điền hình còn thiếu vào ?", imageUrl: ["https://i.postimg.cc/Qd5Fwwhn/2.jpg", "https://i.postimg.cc/8PxFyNQ6/2-1.jpg"], options: { A: "A", B: "B", C: "C", D: "D", E: "E", F: "F" }, correctAnswer: "C" },
+            { id: 3, question: "Chọn hình còn thiếu.", imageUrl: ["https://i.postimg.cc/6Qfy5Z7r/3.png", "https://i.postimg.cc/CKgRg7KM/3-1.jpg"], options: { A: "A", B: "B", C: "C", D: "D", E: "E", F: "F" }, correctAnswer: "E" },
+            { id: 4, question: "Điền vào chỗ trống.", imageUrl: "https://i.postimg.cc/HxWjJL5f/4.png", options: { A: "A", B: "B", C: "C", D: "D", E: "E", F: "F", G: "G", H: "H" }, correctAnswer: "F" },
+            { id: 5, question: "Có bao nhiêu hình tam giác?", imageUrl: "https://i.postimg.cc/zBdvT1F3/5.jpg", options: { A: "22", B: "23", C: "24", D: "25" }, correctAnswer: "C" },
+            { id: 6, question: "Có bao nhiêu hình vuông?", imageUrl: "https://i.postimg.cc/J0Gnqdpx/6.jpg", options: { A: "10", B: "11", C: "12", D: "13" }, correctAnswer: "B" },
+            { id: 7, question: "Chọn đáp án đúng.", imageUrl: "https://i.postimg.cc/mkJr6Nqs/7.jpg", options: { A: "Tròn=6, Vuông=16, Tam giác=4", B: "Tròn=14, Vuông=6, Tam giác=10", C: "Tròn=16, Vuông=4, Tam giác=14", D: "Tròn=4, Vuông=6, Tam giác=16" }, correctAnswer: "A" },
+            { id: 8, question: "Chọn đáp án đúng.", imageUrl: "https://i.postimg.cc/ZYM0R4qM/8.jpg", options: { A: "Bò=15, Voi=23, Báo=29", B: "Bò=23, Voi=15, Báo=29", C: "Bò=29, Voi=13, Báo=51", D: "Bò=15, Voi=29, Báo=23" }, correctAnswer: "A" },
+            { id: 9, question: "Điền 1 hình vào ô '?'", imageUrl: "https://i.postimg.cc/m21k1Jz2/9.jpg", options: { A: "A", B: "B", C: "C", D: "D" }, correctAnswer: "A" },
+            { id: 10, question: "Điền hình còn thiếu vào ô trống.", imageUrl: "https://i.postimg.cc/cLQJX3Bp/10.png", options: { A: "A", B: "B", C: "C", D: "D", E: "E", F: "F" }, correctAnswer: "E" },
+            { id: 11, question: "Điền một hình vào chỗ '?'.", imageUrl: "https://i.postimg.cc/pLNTfCzQ/11.jpg", options: { A: "A", B: "B", C: "C", D: "D" }, correctAnswer: "C" },
+            { id: 12, question: "Có 1 ô hình trên không đúng và phải thay thế bằng ô hình nào dưới đây?", imageUrl: ["https://i.postimg.cc/FKpHQQqG/12.jpg", "https://i.postimg.cc/wBgjPBW7/12-1.jpg"], options: { A: "A", B: "B", C: "C", D: "D" }, correctAnswer: "B" },
+            { id: 13, question: "Điền hình còn thiếu vào ô '?'.", imageUrl: "https://i.postimg.cc/RF0VSDxm/13.jpg", options: { a: "a", b: "b", c: "c", d: "d", e: "e", f: "f", g: "g", h: "h" }, correctAnswer: "F" },
+            { id: 14, question: "Điền vào dấu '?'.", imageUrl: "https://i.postimg.cc/NMPG5kQH/14.png", options: { A: "22", B: "35", C: "17", D: "4" }, correctAnswer: "C" },
+            { id: 15, question: "Điền hình còn thiếu vào ô trống.", imageUrl: "https://i.postimg.cc/zvbzWHfP/15.jpg", options: { a: "a", b: "b", c: "c", d: "d", e: "e", f: "f", g: "g", h: "h" }, correctAnswer: "F" },
+            { id: 16, question: "Điền hình còn thiếu vào ô trống.", imageUrl: "https://i.postimg.cc/3NsKZr4r/16.jpg", options: { a: "a", b: "b", c: "c", d: "d", e: "e", f: "f", g: "g", h: "h" }, correctAnswer: "B" },
+            { id: 17, question: "Điền hình còn thiếu vào chỗ trống.", imageUrl: "https://i.postimg.cc/jqmdTcgV/17.jpg", options: { A: "A", B: "B", C: "C", D: "D" }, correctAnswer: "C" },
+            { id: 18, question: "Khi gập hình trên lại để tạo thành một hình hộp thì tạo ra hình nào?", imageUrl: ["https://i.postimg.cc/CxVhB1pm/18.jpg", "https://i.postimg.cc/vHn8Znk4/18-1.jpg"], options: { A: "A", B: "B", C: "C", D: "D", E: "E" }, correctAnswer: "D" },
+            { id: 19, question: "Điền vào các ô có dấu '?'", imageUrl: "https://i.postimg.cc/GpXd5x85/19.png", options: { A: "A", B: "B", C: "C", D: "D" }, correctAnswer: "B" },
+            { id: 20, question: "Nếu 1=2, 2=10, 3=30, 4=68, thì 5=??", imageUrl: "https://i.postimg.cc/Dwd2qT2F/20.jpg", options: { A: "105", B: "150", C: "130", D: "350" }, correctAnswer: "C" },
+            { id: 21, question: "Con số tiếp theo trong dãy số là bao nhiêu: 2, 11, 25, 44, 68, ?", imageUrl: "https://i.postimg.cc/bvyqgBJn/21.jpg", options: { A: "79", B: "78", C: "88", D: "97" }, correctAnswer: "D" },
+            { id: 22, question: "Điền số còn thiếu vào chỗ trống: 15, 5, 8, 24, 21, 7, 10, 30, ?, ?, ?, 36, 33", options: { A: "25, 4, 6", B: "27, 9, 12", C: "35, 6, 8", D: "40, 8, 6" }, correctAnswer: "B" },
+            { id: 23, question: "Hiện nay A gấp 3 lần tuổi B, sau 10 năm nữa B sẽ bằng phân nửa tuổi A. Vậy hiện nay tuổi của A là bao nhiêu?", options: { A: "25", B: "30", C: "32", D: "36" }, correctAnswer: "B" },
+            { id: 24, question: "Linh có 90.000đ, tiêu 1/3 ở siêu thị, rồi tiêu 1/3 số tiền CÒN LẠI ở tạp hóa. Linh còn lại bao nhiêu tiền?", options: { A: "20.000đ", B: "30.000đ", C: "40.000đ", D: "50.000đ" }, correctAnswer: "C" },
+            { id: 25, question: "Ký tự tiếp theo trong dãy sau đây là ký tự nào: A...C...F...J...O...?", options: { A: "U", B: "T", C: "V", D: "S" }, correctAnswer: "A" },
+            { id: 26, question: "Hình nào đạt đúng quy luật như hình mẫu khi thêm chấm đen vào?", imageUrl: "https://i.postimg.cc/SsjkFYcN/26.png", options: { A: "A", B: "B", C: "C", D: "D", E: "E" }, correctAnswer: "E" },
+            { id: 27, question: "Điền hình còn thiếu vào ô '?'.", imageUrl: "https://i.postimg.cc/c1gtfrPS/27.png", options: { a: "a", b: "b", c: "c", d: "d", e: "e", f: "f" }, correctAnswer: "E" },
+            { id: 28, question: "Tìm hình còn thiếu trong hàng.", imageUrl: "https://i.postimg.cc/PNnjw69P/28.png", options: { A: "A", B: "B", C: "C", D: "D", E: "E", F: "F" }, correctAnswer: "C" },
+            { id: 29, question: "Điền hình còn thiếu vào ô '?'.", imageUrl: "https://i.postimg.cc/0Q3x85CG/29.png", options: { a: "a", b: "b", c: "c", d: "d", e: "e", f: "f", g: "g", h: "h" }, correctAnswer: "F" },
+            { id: 30, question: "Điền hình còn thiếu vào ô '?'.", imageUrl: "https://i.postimg.cc/gjZpr9MC/30.png", options: { A: "A", B: "B", C: "C", D: "D", E: "E" }, correctAnswer: "E" }
+        ];
+
+        const infoScreen = document.getElementById('info-screen');
+        const quizContainer = document.getElementById('quiz-container');
+        const thankYouScreen = document.getElementById('thank-you-screen');
+        const startBtn = document.getElementById('start-btn');
+        const quizForm = document.getElementById('quiz-form');
+        const questionsContainer = document.getElementById('questions-container');
+        const timerEl = document.getElementById('timer');
+        const submitBtn = document.getElementById('submit-btn');
+        const submitStatusEl = document.getElementById('submit-status');
+        
+        let countdown;
+        const totalTime = 32 * 60;
+
+        function validateAndStart() {
+            const inputs = {
+                userName: document.getElementById('userName'),
+                userGender: document.getElementById('userGender'),
+                userYOB: document.getElementById('userYOB'),
+                userPhone: document.getElementById('userPhone'),
+                userOccupation: document.getElementById('userOccupation'),
+                userReligion: document.getElementById('userReligion')
+            };
+
+            const errors = {
+                name: document.getElementById('name-error'),
+                gender: document.getElementById('gender-error'),
+                yob: document.getElementById('yob-error'),
+                phone: document.getElementById('phone-error'),
+                occupation: document.getElementById('occupation-error'),
+                religion: document.getElementById('religion-error')
+            };
+
+            let isValid = true;
+            if (inputs.userName.value.trim() === '') { errors.name.classList.remove('hidden'); isValid = false; } else { errors.name.classList.add('hidden'); }
+            if (inputs.userGender.value === '') { errors.gender.classList.remove('hidden'); isValid = false; } else { errors.gender.classList.add('hidden'); }
+            if (inputs.userPhone.value.trim() === '') { errors.phone.classList.remove('hidden'); isValid = false; } else { errors.phone.classList.add('hidden'); }
+            if (inputs.userOccupation.value.trim() === '') { errors.occupation.classList.remove('hidden'); isValid = false; } else { errors.occupation.classList.add('hidden'); }
+            if (inputs.userReligion.value.trim() === '') { errors.religion.classList.remove('hidden'); isValid = false; } else { errors.religion.classList.add('hidden'); }
+            
+            const currentYear = new Date().getFullYear();
+            const yearOfBirth = parseInt(inputs.userYOB.value);
+            if (isNaN(yearOfBirth) || yearOfBirth < 1920 || yearOfBirth > currentYear) {
+                errors.yob.classList.remove('hidden');
+                isValid = false;
+            } else {
+                errors.yob.classList.add('hidden');
+            }
+
+            if (!isValid) return;
+            
+            Object.values(inputs).forEach(input => input.disabled = true);
+            startBtn.classList.add('hidden');
+            
+            const calculatedAge = currentYear - yearOfBirth;
+            document.getElementById('welcome-user').innerText = `Thí sinh: ${inputs.userName.value.trim()}`;
+            document.getElementById('form-userName').value = inputs.userName.value.trim();
+            document.getElementById('form-gender').value = inputs.userGender.value;
+            document.getElementById('form-calculatedAge').value = calculatedAge;
+            document.getElementById('form-phone').value = inputs.userPhone.value.trim();
+            document.getElementById('form-occupation').value = inputs.userOccupation.value.trim();
+            document.getElementById('form-religion').value = inputs.userReligion.value.trim();
+
+            displayQuestions();
+            quizContainer.classList.remove('hidden');
+            quizContainer.scrollIntoView({ behavior: 'smooth' });
+            startTimer();
+        }
+
+        function displayQuestions() {
+            let htmlContent = '';
+            questions.forEach(q => {
+                let imageHtml = '';
+                if (q.imageUrl) {
+                    const urls = Array.isArray(q.imageUrl) ? q.imageUrl : [q.imageUrl];
+                    urls.forEach(url => {
+                        imageHtml += `<div style="margin: 1rem 0; display: flex; justify-content: center;"><img src="${url}" alt="Hình ảnh cho câu ${q.id}" style="max-width: 100%; border-radius: 0.5rem; border: 1px solid #eee; background-color: white; padding: 0.5rem;"></div>`;
+                    });
+                }
+                
+                const optionCount = Object.keys(q.options).length;
+                let gridClass = 'grid-cols-2';
+                 if (optionCount > 4 && window.innerWidth >= 768) { 
+                    gridClass = 'md-grid-cols-3';
+                 }
+                 if (optionCount > 6 && window.innerWidth >= 768) {
+                    gridClass = 'md-grid-cols-4';
+                 }
+                 if (optionCount <= 4 && window.innerWidth >= 768){
+                     gridClass = 'md-grid-cols-4';
+                 }
+
+                let optionsHtml = `<div class="options-grid ${gridClass}">`;
+                for (const key in q.options) {
+                    optionsHtml += `
+                        <div>
+                            <input type="radio" name="Đáp án câu ${q.id}" id="q${q.id}-${key}" value="${key.toUpperCase()}" class="hidden">
+                            <label for="q${q.id}-${key}" class="option-label">
+                                ${q.options[key]}
+                            </label>
+                        </div>
+                    `;
+                }
+                optionsHtml += '</div>';
+
+                htmlContent += `
+                    <div class="card" style="text-align: left; padding: 1.5rem;">
+                        <p style="font-weight: 600; font-size: 1.125rem;"><span style="color: var(--primary-color);">Câu ${q.id}:</span> ${q.question}</p>
+                        ${imageHtml}
+                        ${optionsHtml}
+                    </div>
+                `;
+            });
+            questionsContainer.innerHTML = htmlContent;
+        }
+
+        function startTimer() {
+            let timeLeft = totalTime;
+            countdown = setInterval(() => {
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    quizForm.dispatchEvent(new Event('submit'));
+                } else {
+                    timeLeft--;
+                    let minutes = Math.floor(timeLeft / 60);
+                    let seconds = timeLeft % 60;
+                    timerEl.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        function calculateExactIQ(score) {
+            const baseIQ = 70;
+            const maxScore = 30;
+            const iqRange = 75; 
+            const calculatedIQ = Math.round(baseIQ + (score / maxScore) * iqRange);
+            return calculatedIQ;
+        }
+
+        function handleSubmit(event) {
+            if (event) event.preventDefault();
+            clearInterval(countdown);
+            
+            submitBtn.disabled = true;
+            submitBtn.innerText = 'Đang gửi...';
+            submitStatusEl.innerText = '';
+            
+            let score = 0;
+            questions.forEach(q => {
+                const selectedOption = document.querySelector(`input[name="Đáp án câu ${q.id}"]:checked`);
+                if (selectedOption && selectedOption.value === q.correctAnswer) {
+                    score++;
+                }
+            });
+
+            const timeRemainingText = timerEl.textContent;
+            let timeRemaining = totalTime;
+            if (timeRemainingText) {
+                 const parts = timeRemainingText.split(':');
+                 if(parts.length === 2) {
+                    timeRemaining = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+                 }
+            }
+            
+            const timeSpent = totalTime - timeRemaining;
+            const minutesSpent = Math.floor(timeSpent / 60);
+            const secondsSpent = timeSpent % 60;
+
+            const iqScore = calculateExactIQ(score);
+
+            document.getElementById('form-score').value = `${score}/${questions.length}`;
+            document.getElementById('form-iqScore').value = iqScore;
+            document.getElementById('form-timeTaken').value = `${minutesSpent} phút ${secondsSpent} giây`;
+
+            const formData = new FormData(quizForm);
+            fetch(quizForm.action, {
+                method: 'POST',
+                body: formData,
+                headers: { 'Accept': 'application/json' }
+            }).then(response => {
+                infoScreen.classList.add('hidden');
+                quizContainer.classList.add('hidden');
+                thankYouScreen.classList.remove('hidden');
+            }).catch(error => {
+                submitBtn.disabled = false;
+                submitBtn.innerText = 'Nộp bài';
+                submitStatusEl.innerText = 'Lỗi mạng, không thể nộp bài. Vui lòng kiểm tra kết nối và thử lại.';
+            });
+        }
+
+        startBtn.addEventListener('click', validateAndStart);
+        quizForm.addEventListener('submit', handleSubmit);
+    });
+    </script>
+</body>
+</html>
+
